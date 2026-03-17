@@ -1,8 +1,14 @@
-node_modules
+node_modules/
 .env
+.env.*
+!.env.example
 dist
 dist-ssr
 *.local
+logs
+*.log
+server_output.log
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -11,5 +17,5 @@ dist-ssr
 *.suo
 *.ntvs*
 *.njsproj
-*.sln   
+*.sln
 *.sw?
