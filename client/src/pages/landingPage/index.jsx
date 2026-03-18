@@ -2,7 +2,7 @@ import React from "react";
 import { Calendar, ShieldCheck, Activity } from "lucide-react";
 import About from "./components/About";
 import VisionMission from "./components/VisionMission";
-import Services from "./components/Services";
+import Services from "./components/service";
 import Navigation from "../../components/Navigation";
 import Footer from "../../components/Footer";
 import Doctors from "./components/Doctors";
