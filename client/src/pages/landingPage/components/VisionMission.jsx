@@ -2,7 +2,7 @@ import React from "react";
 
 function VisionMission() {
   return (
-    <section className="grid grid-cols-2 w-full px-6 mx-auto mt-16 gap-12 max-w-7xl">
+    <section className="grid sm:grid-cols-1 lg:grid-cols-2 w-full px-6 mx-auto mt-16 gap-12 max-w-7xl">
       <div>
         <h2 className="text-3xl font-bold bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent mb-4">
           Our Vision

@@ -16,6 +16,61 @@
   --font-serif: "Georgia", serif;
 }
 
+/* ─────────────────────────────────────────
+   SCROLL REVEAL SYSTEM
+   data-reveal="up|down|left|right|scale|fade"
+   data-delay="150" (ms)
+   IntersectionObserver adds/removes .in-view
+───────────────────────────────────────── */
+
+/* Default hidden states per direction */
+[data-reveal="up"] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+[data-reveal="down"] {
+  opacity: 0;
+  transform: translateY(-36px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+[data-reveal="left"] {
+  opacity: 0;
+  transform: translateX(-48px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+[data-reveal="right"] {
+  opacity: 0;
+  transform: translateX(48px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+[data-reveal="scale"] {
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+[data-reveal="fade"] {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  will-change: opacity;
+}
+
+/* Visible / in-view state — all directions resolve here */
+[data-reveal].in-view {
+  opacity: 1;
+  transform: translateY(0) translateX(0) scale(1);
+}
+
 /* Base resets & styles */
 @layer base {
   html {
@@ -57,4 +112,182 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ─────────────────────────────────────────
+   HERO SECTION — ANIMATED BACKGROUND ORBS
+───────────────────────────────────────── */
+.hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.55;
+  filter: blur(64px);
+  animation: orbDrift linear infinite;
+  will-change: transform;
+}
+
+@keyframes orbDrift {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  25% {
+    transform: translate(30px, -40px) scale(1.08);
+  }
+  50% {
+    transform: translate(-20px, 30px) scale(0.95);
+  }
+  75% {
+    transform: translate(40px, 20px) scale(1.04);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+/* ─────────────────────────────────────────
+   HERO SECTION — FLOATING STAT CARDS
+───────────────────────────────────────── */
+.floating-card {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 32px rgba(13, 148, 136, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  padding: 14px 18px;
+  min-width: 160px;
+  z-index: 20;
+}
+
+.float-card-1 {
+  animation: floatCard1 5s ease-in-out infinite;
+}
+.float-card-2 {
+  animation: floatCard2 6s ease-in-out infinite;
+  animation-delay: -2s;
+}
+.float-card-3 {
+  animation: floatCard3 5.5s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+@keyframes floatCard1 {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50%       { transform: translateY(-14px) rotate(1deg); }
+}
+@keyframes floatCard2 {
+  0%, 100% { transform: translateY(0px) rotate(1.5deg); }
+  50%       { transform: translateY(-18px) rotate(-0.5deg); }
+}
+@keyframes floatCard3 {
+  0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+  50%       { transform: translateY(-12px) rotate(1.5deg); }
+}
+
+/* ─────────────────────────────────────────
+   HERO SECTION — 3D NURSE CHARACTER
+───────────────────────────────────────── */
+.nurse-wrapper {
+  position: relative;
+  width: 280px;
+  height: 480px;
+  animation: nurseFloat 5s ease-in-out infinite;
+  cursor: none;
+}
+
+@keyframes nurseFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-12px); }
+}
+
+.nurse-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 24px 48px rgba(13, 148, 136, 0.25))
+          drop-shadow(0 8px 16px rgba(0, 0, 0, 0.08));
+}
+
+/* Glow ring at the nurse's feet */
+.nurse-glow-ring {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 180px;
+  height: 36px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(13, 148, 136, 0.35) 0%,
+    transparent 70%
+  );
+  animation: pulseGlow 3s ease-in-out infinite;
+  z-index: -1;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; transform: translateX(-50%) scaleX(1); }
+  50%       { opacity: 0.9; transform: translateX(-50%) scaleX(1.15); }
+}
+
+/* ─────────────────────────────────────────
+   3D NURSE — REACT THREE FIBER CANVAS
+───────────────────────────────────────── */
+.nurse-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  max-width: 480px;
+}
+
+.nurse-canvas-wrapper canvas {
+  border-radius: 24px;
+}
+
+/* Loading spinner shown inside canvas via drei Html */
+.nurse-loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.spinner-ring {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(13, 148, 136, 0.2);
+  border-top-color: #0d9488;
+  border-radius: 50%;
+  animation: spinRing 0.9s linear infinite;
+}
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+.spinner-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0d9488;
+  letter-spacing: 0.05em;
+}
+
+/* ─────────────────────────────────────────
+   MAGNETIC BUTTON
+───────────────────────────────────────── */
+.magnetic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: none;
+  will-change: transform;
+}
+
+/* ─────────────────────────────────────────
+   DOCTOR CARD — photo zoom transition duration
+───────────────────────────────────────── */
+.duration-600 {
+  transition-duration: 600ms;
+}
+.duration-400 {
+  transition-duration: 400ms;
 }
