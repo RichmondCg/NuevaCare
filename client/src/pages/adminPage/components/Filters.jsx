@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, X } from 'lucide-react';
-import axios from 'axios';
-
-const API_BASE = "http://localhost:5001/api";
+import axiosKit from '../../../services/axiosKit';
 
 const Filters = ({ onFilterChange, token }) => {
   const [search, setSearch] = useState('');
@@ -17,16 +15,13 @@ const Filters = ({ onFilterChange, token }) => {
   useEffect(() => {
     // Fetch filter options
     const fetchOptions = async () => {
-      try {
-        const [servRes, docRes] = await Promise.all([
-          axios.get(`${API_BASE}/services`, { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get(`${API_BASE}/doctors`, { headers: { Authorization: `Bearer ${token}` } })
-        ]);
-        setServices(servRes.data.services || []);
-        setDoctors(docRes.data.doctors || []);
-      } catch (error) {
-        console.error("Failed to fetch filter options", error);
-      }
+      const [servRes, docRes] = await Promise.all([
+        axiosKit.get('/services'),
+        axiosKit.get('/doctors')
+      ]);
+      
+      if (servRes) setServices(servRes.services || []);
+      if (docRes) setDoctors(docRes.doctors || []);
     };
     if (token) fetchOptions();
   }, [token]);

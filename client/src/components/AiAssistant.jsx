@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare, X, Send, Bot, User, Loader2, CheckCircle2, Calendar } from 'lucide-react';
-import axios from 'axios';
+import axiosKit from '../services/axiosKit';
 import BookingForm from './BookingForm';
 
 const AiAssistant = () => {
@@ -26,13 +26,9 @@ const AiAssistant = () => {
   useEffect(() => {
     // Check if AI is enabled globally
     const checkAiStatus = async () => {
-      try {
-        const res = await axios.get('http://localhost:5001/api/settings/ai_enabled');
-        if (res.data?.setting) {
-          setAiEnabled(res.data.setting.value !== 'false');
-        }
-      } catch (error) {
-        console.error('Failed to fetch AI settings status', error);
+      const data = await axiosKit.get('/settings/ai_enabled');
+      if (data?.setting) {
+        setAiEnabled(data.setting.value !== 'false');
       }
     };
     checkAiStatus();
@@ -47,29 +43,28 @@ const AiAssistant = () => {
     setInput('');
     setIsLoading(true);
 
-    try {
-      const response = await axios.post('http://localhost:5001/api/appointments/chat', {
-        messages: [...messages, userMessage]
-      });
+    const data = await axiosKit.post('/appointments/chat', {
+      messages: [...messages, userMessage]
+    });
+    
+    setIsLoading(false);
 
-      const { message, extracted_data, is_complete } = response.data;
-
-      setMessages(prev => [
-        ...prev,
-        { role: 'assistant', content: message }
-      ]);
-
-      if (is_complete) {
-        setIsSuccess(true);
-      }
-    } catch (error) {
-      console.error('Chat error:', error);
-      setMessages(prev => [
+    if (!data) {
+      return setMessages(prev => [
         ...prev,
         { role: 'assistant', content: 'Sorry, I encountered an error connecting to our servers. Please try again.' }
       ]);
-    } finally {
-      setIsLoading(false);
+    }
+
+    const { message, extracted_data, is_complete } = data;
+
+    setMessages(prev => [
+      ...prev,
+      { role: 'assistant', content: message }
+    ]);
+
+    if (is_complete) {
+      setIsSuccess(true);
     }
   };
 

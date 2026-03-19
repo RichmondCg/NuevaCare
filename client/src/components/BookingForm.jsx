@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2, CheckCircle2 } from 'lucide-react';
-import axios from 'axios';
-
-const API_BASE = 'http://localhost:5001/api';
+import axiosKit from '../services/axiosKit';
 
 const BookingForm = ({ onClose }) => {
   const [formData, setFormData] = useState({
@@ -26,16 +24,13 @@ const BookingForm = ({ onClose }) => {
   useEffect(() => {
     // Fetch available services and doctors
     const fetchOptions = async () => {
-      try {
-        const [servRes, docRes] = await Promise.all([
-          axios.get(`${API_BASE}/services`),
-          axios.get(`${API_BASE}/doctors`)
-        ]);
-        setAvailableServices(servRes.data.services || []);
-        setAvailableDoctors(docRes.data.doctors || []);
-      } catch (err) {
-        console.error('Failed to fetch filter options', err);
-      }
+      const [servRes, docRes] = await Promise.all([
+        axiosKit.get('/services'),
+        axiosKit.get('/doctors')
+      ]);
+
+      if (servRes) setAvailableServices(servRes.services || []);
+      if (docRes) setAvailableDoctors(docRes.doctors || []);
     };
     fetchOptions();
   }, []);
@@ -61,14 +56,12 @@ const BookingForm = ({ onClose }) => {
     setIsLoading(true);
     setError(null);
 
-    try {
-      await axios.post(`${API_BASE}/appointments/manual`, formData);
-      setIsSuccess(true);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to book appointment. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+    const data = await axiosKit.post('/appointments/manual', formData);
+    
+    setIsLoading(false);
+    if (!data) return setError('Failed to book appointment. Please try again.');
+    
+    setIsSuccess(true);
   };
 
   if (isSuccess) {
