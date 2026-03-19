@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, Mail, Loader2 } from "lucide-react";
 import axiosKit from "../../../services/axiosKit";
 
-const DoctorsList = ({ token }) => {
+const DoctorsList = () => {
   const [doctors, setDoctors] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 

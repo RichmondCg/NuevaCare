@@ -4,7 +4,6 @@ import Sidebar from "./components/Sidebar";
 import Filters from "./components/Filters";
 import DoctorsList from "./components/DoctorsList";
 import AnalyticsDashboard from "./components/AnalyticsDashboard";
-import ServicesList from "./components/ServicesList";
 import {
   Calendar as CalendarIcon,
   CheckCircle2,
@@ -64,22 +63,37 @@ const AdminDashboard = () => {
   }, [token]);
 
   const fetchAppointments = async () => {
-    setIsLoading(true);
-    const data = await axiosKit.get("/appointments", { params: filters });
-    setIsLoading(false);
-    
-    if (data) setAppointments(data.appointments);
+    try {
+      setIsLoading(true);
+      const res = await axiosKit.get("/appointments", {
+        params: filters,
+      });
+      setAppointments(res.data.appointments);
+    } catch (error) {
+      if (error.response?.status === 401) handleLogout();
+      console.error("Failed to fetch appointments:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const fetchStats = async () => {
-    const data = await axiosKit.get("/analytics");
-    if (data) setStats(data);
+    try {
+      const res = await axiosKit.get("/analytics");
+      setStats(res.data);
+    } catch (error) {
+      console.error("Failed to fetch stats", error);
+    }
   };
 
   const fetchSettings = async () => {
-    const data = await axiosKit.get("/settings/ai_enabled");
-    if (data?.setting) {
-      setAiEnabled(data.setting.value !== "false");
+    try {
+      const res = await axiosKit.get("/settings/ai_enabled");
+      if (res.data?.setting) {
+        setAiEnabled(res.data.setting.value !== "false");
+      }
+    } catch (error) {
+      console.error("Failed to fetch settings", error);
     }
   };
 
@@ -92,26 +106,31 @@ const AdminDashboard = () => {
   }, [filters, token]);
 
   const handleToggleAI = async () => {
-    const newValue = !aiEnabled;
-    setAiEnabled(newValue);
-    
-    const data = await axiosKit.patch("/settings/ai_enabled", {
-      value: newValue.toString(),
-    });
-    
-    if (!data) setAiEnabled(!newValue); // Revert if API fails
+    try {
+      const newValue = !aiEnabled;
+      setAiEnabled(newValue);
+      await axiosKit.patch("/settings/ai_enabled", {
+        value: newValue.toString(),
+      });
+    } catch (error) {
+      console.error("Failed to toggle AI", error);
+    }
   };
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoginError("");
-    
-    const data = await axiosKit.post("/auth/login", { username, password });
-    
-    if (!data) return setLoginError("Invalid credentials");
-    
-    localStorage.setItem("clinic_admin_token", data.token);
-    setToken(data.token);
+    try {
+      const res = await axiosKit.post("/auth/login", {
+        username,
+        password,
+      });
+      const { token } = res.data;
+      localStorage.setItem("clinic_admin_token", token);
+      setToken(token);
+    } catch (error) {
+      setLoginError("Invalid credentials");
+    }
   };
 
   const handleLogout = () => {
@@ -122,11 +141,14 @@ const AdminDashboard = () => {
   };
 
   const handleCompleteStatus = async (id) => {
-    const data = await axiosKit.patch(`/appointments/${id}`, { status: "completed" });
-    if (!data) return;
-    
-    setSelectedAppointment((prev) => ({ ...prev, status: "completed" }));
-    fetchAppointments(); // Refresh the list
+    try {
+      await axiosKit.patch(`/appointments/${id}`, { status: "completed" });
+      setSelectedAppointment((prev) => ({ ...prev, status: "completed" }));
+      fetchAppointments(); // Refresh the list
+    } catch (error) {
+      console.error("Failed to update status", error);
+      alert("Failed to update appointment status");
+    }
   };
 
   // Login View
@@ -218,7 +240,7 @@ const AdminDashboard = () => {
 
                 {/* View Content */}
                 {viewMode === "calendar" ? (
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col min-h-fit">
+                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-[calc(100vh-14rem)]">
                     {/* Calendar Header */}
                     <div className="flex justify-between items-center mb-6">
                       <h2 className="text-xl font-bold text-slate-800">
@@ -373,13 +395,9 @@ const AdminDashboard = () => {
                   </div>
                 )}
               </>
-            ) : activeTab === "doctors" ? (
+            ) : (
               <DoctorsList token={token} />
-            ) : activeTab === "services" ? (
-              <ServicesList token={token} />
-            ) : activeTab === "analytics" ? (
-              <AnalyticsDashboard stats={stats} appointments={appointments} />
-            ) : null}
+            )}
           </div>
 
           {/* Sidebar Panel (Stats) */}
