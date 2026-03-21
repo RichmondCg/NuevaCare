@@ -3,6 +3,7 @@ import Login from "../../components/Login";
 import Sidebar from "./components/Sidebar";
 import Filters from "./components/Filters";
 import DoctorsList from "./components/DoctorsList";
+import ServicesList from "./components/ServicesList";
 import AnalyticsDashboard from "./components/AnalyticsDashboard";
 import {
   Calendar as CalendarIcon,
@@ -68,7 +69,9 @@ const AdminDashboard = () => {
       const res = await axiosKit.get("/appointments", {
         params: filters,
       });
-      setAppointments(res.data.appointments);
+      if (res) {
+        setAppointments(res.appointments || []);
+      }
     } catch (error) {
       if (error.response?.status === 401) handleLogout();
       console.error("Failed to fetch appointments:", error);
@@ -80,7 +83,9 @@ const AdminDashboard = () => {
   const fetchStats = async () => {
     try {
       const res = await axiosKit.get("/analytics");
-      setStats(res.data);
+      if (res) {
+        setStats(res);
+      }
     } catch (error) {
       console.error("Failed to fetch stats", error);
     }
@@ -89,8 +94,8 @@ const AdminDashboard = () => {
   const fetchSettings = async () => {
     try {
       const res = await axiosKit.get("/settings/ai_enabled");
-      if (res.data?.setting) {
-        setAiEnabled(res.data.setting.value !== "false");
+      if (res?.setting) {
+        setAiEnabled(res.setting.value !== "false");
       }
     } catch (error) {
       console.error("Failed to fetch settings", error);
@@ -125,9 +130,12 @@ const AdminDashboard = () => {
         username,
         password,
       });
-      const { token } = res.data;
-      localStorage.setItem("clinic_admin_token", token);
-      setToken(token);
+      if (res && res.token) {
+        localStorage.setItem("clinic_admin_token", res.token);
+        setToken(res.token);
+      } else {
+        setLoginError("Invalid credentials");
+      }
     } catch (error) {
       setLoginError("Invalid credentials");
     }
@@ -204,6 +212,7 @@ const AdminDashboard = () => {
           <h1 className="text-2xl font-bold text-slate-900">
             {activeTab === "appointments" && "Appointment Calendar"}
             {activeTab === "doctors" && "Doctors Management"}
+            {activeTab === "services" && "Services Management"}
             {activeTab === "analytics" && "Analytics Overview"}
           </h1>
           <div className="flex items-center gap-3 text-sm font-medium text-slate-600 bg-slate-100 px-4 py-2 rounded-full">
@@ -240,7 +249,7 @@ const AdminDashboard = () => {
 
                 {/* View Content */}
                 {viewMode === "calendar" ? (
-                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-[calc(100vh-14rem)]">
+                  <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-full">
                     {/* Calendar Header */}
                     <div className="flex justify-between items-center mb-6">
                       <h2 className="text-xl font-bold text-slate-800">
@@ -395,8 +404,12 @@ const AdminDashboard = () => {
                   </div>
                 )}
               </>
-            ) : (
+            ) : activeTab === "doctors" ? (
               <DoctorsList token={token} />
+            ) : activeTab === "services" ? (
+              <ServicesList token={token} />
+            ) : (
+              <AnalyticsDashboard stats={stats} appointments={appointments} />
             )}
           </div>
 

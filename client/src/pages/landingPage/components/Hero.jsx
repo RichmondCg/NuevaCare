@@ -32,7 +32,10 @@ function useMagneticButton() {
 
 function Hero() {
   // Mouse position passed as a ref to Nurse3D (avoids re-renders on every move)
-  const mousePositionRef = useRef({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+  const mousePositionRef = useRef({
+    x: window.innerWidth / 2,
+    y: window.innerHeight / 2,
+  });
   const sectionRef = useScrollReveal({ threshold: 0.1 });
   const magnetic = useMagneticButton();
 
@@ -145,8 +148,8 @@ function Hero() {
           <HeroFloatingCards />
 
           {/* 3D Nurse Canvas */}
-          {/* <Nurse3D mousePosition={mousePositionRef} /> */}
-          <NurseCharacter mousePosition={mousePositionRef}/>
+          <Nurse3D mousePosition={mousePositionRef} />
+          {/* <NurseCharacter mousePosition={mousePositionRef}/> */}
         </div>
       </div>
     </section>

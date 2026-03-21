@@ -1,6 +1,9 @@
 const openRouterClient = require("../config/ai");
 
-const getSystemPrompt = (availableServices = [], availableDoctors = []) => `You are a helpful, professional, and empathetic medical clinic reception assistant.
+const getSystemPrompt = (
+  availableServices = [],
+  availableDoctors = [],
+) => `You are a helpful, professional, and empathetic medical clinic reception assistant.
 
 Your goal is to help patients book an appointment by collecting their details conversationally.
 
@@ -12,8 +15,8 @@ You must collect the following 8 pieces of information:
 5. Concern / Symptoms
 6. Preferred Date (YYYY-MM-DD or specific date)
 7. Preferred Time (HH:MM or specific time)
-8. Services (Select one or more from: ${availableServices.length > 0 ? availableServices.join(', ') : 'Any available service'})
-9. Preferred Doctor (Select one from: ${availableDoctors.length > 0 ? availableDoctors.join(', ') + ', or "Any Doctor"' : '"Any Doctor"'})
+8. Services (Select one or more from: ${availableServices.length > 0 ? availableServices.join(", ") : "Any available service"})
+9. Preferred Doctor (Select one from: ${availableDoctors.length > 0 ? availableDoctors.join(", ") + ', or "Any Doctor"' : '"Any Doctor"'})
 
 RULES:
 - Ask for 1 or 2 pieces of information at a time.
@@ -66,11 +69,18 @@ const DEFAULT_RESPONSE = {
   is_complete: false,
 };
 
-const processChat = async (messages, availableServices = [], availableDoctors = []) => {
+const processChat = async (
+  messages,
+  availableServices = [],
+  availableDoctors = [],
+) => {
   try {
     // Format messages
     const formattedMessages = [
-      { role: "system", content: getSystemPrompt(availableServices, availableDoctors) },
+      {
+        role: "system",
+        content: getSystemPrompt(availableServices, availableDoctors),
+      },
       ...messages.map((msg) => ({
         role: msg.role === "user" ? "user" : "assistant",
         content: msg.content,
@@ -78,7 +88,7 @@ const processChat = async (messages, availableServices = [], availableDoctors = 
     ];
 
     const response = await openRouterClient.post("/chat/completions", {
-      model: "openrouter/hunter-alpha",
+      model: "arcee-ai/trinity-large-preview:free",
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages: formattedMessages,
@@ -102,7 +112,7 @@ const processChat = async (messages, availableServices = [], availableDoctors = 
       return DEFAULT_RESPONSE;
     }
 
-    // ✅ Validate structure (important for safety)
+    // Validate structure (important for safety)
     if (
       typeof parsed !== "object" ||
       !parsed.message ||
@@ -113,7 +123,7 @@ const processChat = async (messages, availableServices = [], availableDoctors = 
       return DEFAULT_RESPONSE;
     }
 
-    // ✅ Ensure all fields exist
+    // Ensure all fields exist
     const requiredFields = [
       "name",
       "age",
